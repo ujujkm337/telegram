@@ -76,7 +76,7 @@
         .msg-image { max-width: 100%; max-height: 300px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; }
         .msg-file-box { display: flex; align-items: center; padding: 10px; border-radius: 8px; background: #f0f0f0; cursor: pointer; }
         .msg-file-box:hover { background: #e0e0e0; }
-        .msg-file-box i { font-size: 1.5rem; margin-right: 10px; color: var(--primary-color); }
+        .msg-file-box i { font-size: 1.5rem; margin-right: 15px; color: var(--primary-color); }
         .msg-file-info { flex-grow: 1; }
         .msg-file-name { font-weight: 600; font-size: 0.9rem; }
         .msg-file-size { font-size: 0.75rem; color: var(--text-secondary); }
@@ -220,8 +220,8 @@
 
 <script>
     // --- КОНФИГУРАЦИЯ СЕРВЕРА (ОЧЕНЬ ВАЖНО) ---
-    // !!! ИСПРАВЬТЕ ЭТУ ПЕРЕМЕННУЮ !!!
-    const API_URL = 'https://telegram-xx87.onrender.com'; // ЗАМЕНИТЕ НА АДРЕС ВАШЕГО RENDER-СЕРВЕРА
+    // Устанавливаем адрес вашего запущенного сервера на Render.com
+    const API_URL = 'https://telegram-xx87.onrender.com'; 
     
     let currentUser = null;
     let token = null;
@@ -262,10 +262,28 @@
             showApp();
         }
     }
+    
+    // Переключение между входом и регистрацией
+    switchBtn.addEventListener('click', () => {
+        isRegisterMode = !isRegisterMode;
+        if (isRegisterMode) {
+            authBtn.textContent = 'Зарегистрироваться';
+            switchBtn.textContent = 'Уже есть аккаунт? Войти';
+            // Удостоверимся, что элемент существует перед попыткой изменения текста
+            const authTitle = document.querySelector('.auth-title');
+            if (authTitle) authTitle.textContent = 'Регистрация';
+        } else {
+            authBtn.textContent = 'Войти';
+            switchBtn.textContent = 'Нет аккаунта? Зарегистрироваться';
+            const authTitle = document.querySelector('.auth-title');
+            if (authTitle) authTitle.textContent = 'Telegram Clone';
+        }
+        showError('');
+    });
+
 
     // Обработчик входа/регистрации
     authBtn.addEventListener('click', async () => {
-        // ... (логика входа/регистрации, как в предыдущей версии)
         const username = usernameInput.value.trim();
         const password = passwordInput.value.trim();
 
@@ -299,7 +317,8 @@
             showApp();
 
         } catch (err) {
-            showError(`Ошибка сети: ${err.message}. Проверьте, запущен ли сервер и правильность API_URL.`);
+            // Вероятно, ошибка CORS или таймаут
+            showError(`Ошибка сети: ${err.message}. Убедитесь, что ваш Render-сервер запущен и настроен CORS (Cross-Origin Resource Sharing).`);
         } finally {
             authBtn.disabled = false;
             authBtn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
@@ -311,7 +330,7 @@
         appInterface.style.display = 'flex';
         // Активируем кнопку отправки сообщения, только если есть пользователь
         sendBtn.disabled = !currentUser; 
-        startPolling();
+        startPolling(); 
     }
 
     function logout() {
@@ -342,17 +361,37 @@
     document.getElementById('menuLogout').addEventListener('click', logout);
     document.getElementById('menuAddAccount').addEventListener('click', logout); // В целях упрощения ведет на выход/смену аккаунта
     document.getElementById('menuSettings').addEventListener('click', () => {
-        alert('Настройки: функционал пока не реализован.');
+        // Заменено alert() на showError() согласно инструкции
+        console.log('Настройки: функционал пока не реализован.'); 
+        showError('Настройки: функционал пока не реализован.');
     });
 
 
     // --- ЛОГИКА ЧАТА И ОТПРАВКИ ---
+    
+    // Функция для запуска циклического обновления сообщений
+    function startPolling() {
+        // Выполняем первый запрос сразу
+        fetchMessages();
+        // Устанавливаем интервал для повторных запросов (например, каждые 3 секунды)
+        pollingInterval = setInterval(fetchMessages, 3000); 
+    }
 
     async function fetchMessages() {
-        // ... (логика получения сообщений, как в предыдущей версии)
         try {
-            const res = await fetch(`${API_URL}/messages?since=${lastMessageId}`);
-            if (!res.ok) return;
+            // ИСПРАВЛЕНО: Добавлен заголовок Authorization для аутентификации на сервере
+            const res = await fetch(`${API_URL}/messages?since=${lastMessageId}`, {
+                headers: { 
+                    'Authorization': `Bearer ${token}` 
+                }
+            });
+            
+            if (!res.ok) {
+                 // Если ответ не ОК, возможно, токен истек или не принят
+                 console.error('Ошибка получения сообщений:', res.status, await res.text());
+                 return;
+            }
+            
             const data = await res.json();
             
             if (data.messages && data.messages.length > 0) {
@@ -423,14 +462,23 @@
         try {
             messageInput.value = ''; 
             
+            // ИСПРАВЛЕНО: Добавлен заголовок Authorization для аутентификации на сервере
             const res = await fetch(`${API_URL}/messages`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
                 body: JSON.stringify({ username: currentUser, text: text, type: type })
             });
             
             if (res.ok) {
+                // Если сообщение успешно отправлено, запускаем немедленное обновление 
+                // вместо ожидания следующего интервала поллинга.
                 fetchMessages(); 
+            } else {
+                 console.error('Ошибка отправки сообщения:', res.status, await res.text());
+                 showError('Ошибка отправки сообщения. Проверьте токен или состояние сервера.');
             }
         } catch (e) {
             console.error("Не удалось отправить", e);
@@ -440,12 +488,12 @@
 
     // Обработчик вложений (Симуляция)
     attachBtn.addEventListener('click', () => {
-        const url = prompt("Введите публичную ссылку на изображение (jpg, png) или файл для симуляции отправки:");
-        if (url) {
-            // Простая проверка типа по расширению
-            const type = url.match(/\.(jpeg|jpg|png|gif)$/i) ? 'image' : 'file';
-            sendMessage(url, type);
-        }
+        // Замена prompt() на симуляцию отправки тестового изображения. 
+        // Использование prompt() запрещено инструкциями.
+        const testImageURL = 'https://placehold.co/400x200/2196f3/ffffff?text=Image+Attachment';
+        sendMessage(testImageURL, 'image');
+        showError('Симуляция вложения: отправлено тестовое изображение. Для реальной загрузки требуется дополнительный функционал на сервере.');
+        console.log('Симуляция отправки вложения: отправлено тестовое изображение.');
     });
 
     // Привязка отправки к кнопке и Enter
@@ -571,6 +619,14 @@
     function escapeHtml(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
+    
+    // Утилита для отображения ошибок
+    function showError(message) {
+        errorMsg.textContent = message;
+        errorMsg.style.display = message ? 'block' : 'none';
+        console.error("Ошибка:", message);
+    }
+    
     function getAvatarColor(username) {
         const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548', '#9e9e9e', '#607d8b'];
         let hash = 0;
