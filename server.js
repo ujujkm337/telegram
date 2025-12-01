@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const bodyParser = require('body-parser');
+const bodyParser = require = require('body-parser');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,11 +10,24 @@ app.use(cors()); // Разрешаем запросы с других домен
 app.use(bodyParser.json());
 
 // --- БАЗА ДАННЫХ (В ПАМЯТИ) ---
-// Внимание: При перезапуске сервера Render (бесплатный тариф засыпает), данные исчезнут.
-// Для постоянного хранения нужно подключить MongoDB или PostgreSQL.
-const users = [];     // { username, password }
-const messages = [];  // { id, username, text, timestamp }
-let msgIdCounter = 1;
+// Внимание: При перезапуске сервера Render данные исчезнут.
+const users = [
+    { username: 'Admin', password: '123', bio: 'Главный администратор чата.', lastOnline: new Date().toISOString() },
+    { username: 'TestUser', password: '123', bio: 'Тестовый пользователь для демонстрации.', lastOnline: new Date().toISOString() }
+];     // { username, password, bio, lastOnline }
+const messages = [
+    { id: 1, username: 'Admin', text: 'Добро пожаловать в общий чат! Это тестовое сообщение от сервера.', timestamp: new Date().toISOString(), type: 'text' }
+];  // { id, username, text, timestamp, type: 'text' | 'image' | 'file' }
+let msgIdCounter = 2; // Счетчик начинается после первого тестового сообщения
+
+// --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+
+// Простое представление пользователя для ответа
+const getUserData = (user) => ({
+    username: user.username,
+    bio: user.bio,
+    lastOnline: user.lastOnline
+});
 
 // --- РОУТЫ ---
 
@@ -31,7 +44,13 @@ app.post('/register', (req, res) => {
         return res.status(400).json({ message: 'Пользователь уже существует' });
     }
 
-    users.push({ username, password });
+    const newUser = { 
+        username, 
+        password, 
+        bio: `Привет! Я новый пользователь ${username}.`, 
+        lastOnline: new Date().toISOString()
+    };
+    users.push(newUser);
     console.log(`[AUTH] Новый пользователь: ${username}`);
     
     res.status(201).json({ 
@@ -41,7 +60,7 @@ app.post('/register', (req, res) => {
     });
 });
 
-// 2. Вход
+// 2. Вход (Обновляем статус online)
 app.post('/login', (req, res) => {
     const { username, password } = req.body;
     
@@ -50,6 +69,9 @@ app.post('/login', (req, res) => {
     if (!user) {
         return res.status(401).json({ message: 'Неверный логин или пароль' });
     }
+    
+    // Обновляем статус online
+    user.lastOnline = new Date().toISOString();
     
     console.log(`[AUTH] Вход: ${username}`);
     res.json({ 
@@ -72,28 +94,55 @@ app.get('/messages', (req, res) => {
     });
 });
 
-// 4. Отправить сообщение
+// 4. Отправить сообщение (Поддержка text и image/file)
 app.post('/messages', (req, res) => {
-    const { username, text } = req.body;
+    const { username, text, type = 'text' } = req.body;
     
-    if (!text) return res.status(400).json({ message: 'Пустое сообщение' });
+    if (!text || (type !== 'text' && type !== 'image' && type !== 'file')) {
+        return res.status(400).json({ message: 'Неверный формат сообщения' });
+    }
 
     const msg = {
         id: msgIdCounter++,
         username: username || 'Аноним',
         text,
-        timestamp: new Date()
+        timestamp: new Date().toISOString(),
+        type // 'text', 'image' или 'file'
     };
     
     messages.push(msg);
     
-    // Храним только последние 100 сообщений, чтобы память не переполнилась
+    // Храним только последние 100 сообщений
     if (messages.length > 100) messages.shift();
     
     res.status(201).json(msg);
 });
 
-// 5. Тестовый роут
+// 5. Поиск пользователей по имени
+app.get('/users', (req, res) => {
+    const query = req.query.q ? req.query.q.toLowerCase() : '';
+    
+    // Ищем пользователей, чье имя содержит поисковый запрос
+    const foundUsers = users
+        .filter(u => u.username.toLowerCase().includes(query))
+        .map(getUserData); // Отдаем только безопасные данные
+
+    res.json({ users: foundUsers });
+});
+
+// 6. Получить профиль пользователя
+app.get('/profile/:username', (req, res) => {
+    const username = req.params.username;
+    const user = users.find(u => u.username === username);
+
+    if (!user) {
+        return res.status(404).json({ message: 'Пользователь не найден' });
+    }
+
+    res.json({ user: getUserData(user) });
+});
+
+// 7. Тестовый роут
 app.get('/', (req, res) => {
     res.send('Telegram Clone Backend is Running!');
 });

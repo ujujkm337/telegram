@@ -18,86 +18,30 @@
             --message-out: #eeffde;
             --message-in: #ffffff;
             --border-color: #dfe1e5;
+            --danger-color: #e53935;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
         body, html { height: 100%; overflow: hidden; background-color: var(--bg-color); }
 
-        /* --- ЭКРАН АВТОРИЗАЦИИ --- */
+        /* --- Общие стили --- */
         #auth-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #fff;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 1000; display: flex; align-items: center; justify-content: center;
         }
-        
-        .auth-container {
-            width: 360px;
-            padding: 40px;
-            text-align: center;
-        }
-        
-        .auth-logo {
-            width: 120px;
-            margin-bottom: 20px;
-        }
-
+        .auth-container { width: 360px; padding: 40px; text-align: center; }
+        .auth-logo { width: 120px; margin-bottom: 20px; }
         .auth-title { font-size: 24px; font-weight: 600; margin-bottom: 10px; }
         .auth-subtitle { color: var(--text-secondary); margin-bottom: 30px; font-size: 14px; }
-
-        .auth-input {
-            width: 100%;
-            padding: 15px;
-            margin-bottom: 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 16px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+        .auth-input { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 16px; outline: none; transition: border-color 0.2s; }
         .auth-input:focus { border-color: var(--primary-color); }
-
-        .auth-btn {
-            width: 100%;
-            padding: 15px;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-        }
+        .auth-btn { width: 100%; padding: 15px; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 20px; text-transform: uppercase; }
         .auth-btn:hover { background-color: #2b7ac9; }
+        .auth-switch { color: var(--primary-color); cursor: pointer; font-size: 14px; }
+        .error-msg { color: var(--danger-color); font-size: 13px; margin-bottom: 15px; display: none; }
 
-        .auth-switch {
-            color: var(--primary-color);
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .error-msg {
-            color: #e53935;
-            font-size: 13px;
-            margin-bottom: 15px;
-            display: none;
-        }
-
-        /* --- ОСНОВНОЙ ИНТЕРФЕЙС (скрыт по умолчанию) --- */
-        #app-interface {
-            display: none; /* Скрыто до входа */
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-        }
-
-        /* Sidebar styles */
-        .sidebar { width: 420px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100%; }
+        /* --- Основной интерфейс --- */
+        #app-interface { height: 100vh; width: 100vw; display: flex; }
+        .sidebar { width: 350px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100%; }
         .sidebar-header { padding: 10px 15px; display: flex; align-items: center; gap: 15px; }
         .search-container { flex-grow: 1; background: #f1f1f5; border-radius: 22px; padding: 8px 15px; display: flex; align-items: center; gap: 10px; }
         .search-container input { border: none; background: transparent; width: 100%; outline: none; }
@@ -107,6 +51,7 @@
         .chat-item:hover { background-color: var(--hover-color); }
         .chat-item.active { background-color: var(--active-chat); }
         .chat-item.active * { color: #fff !important; }
+        .chat-item.user-result { border-bottom: 1px solid var(--hover-color); }
         
         .avatar { width: 54px; height: 54px; border-radius: 50%; background: #ccc; margin-right: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
         .chat-info { flex-grow: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
@@ -114,12 +59,8 @@
         .chat-name { font-weight: 600; }
         .time { font-size: 0.8rem; color: var(--text-secondary); }
         .last-message { color: var(--text-secondary); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
-
-        /* Chat Area styles */
-        .chat-area { flex-grow: 1; display: flex; flex-direction: column; background-image: var(--chat-bg-image); background-color: #999; position: relative; }
-        .chat-header { background: #fff; padding: 10px 20px; display: flex; align-items: center; border-bottom: 1px solid var(--border-color); height: 60px; cursor: default;}
-        .messages-container { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
         
+        .messages-container { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
         .message { max-width: 65%; padding: 8px 12px; border-radius: 12px; font-size: 1rem; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.1); word-wrap: break-word;}
         .message.in { background: var(--message-in); align-self: flex-start; border-bottom-left-radius: 0; }
         .message.out { background: var(--message-out); align-self: flex-end; border-bottom-right-radius: 0; }
@@ -127,13 +68,42 @@
         .msg-sender { font-size: 0.75rem; color: var(--primary-color); font-weight: 600; margin-bottom: 2px; cursor: pointer; }
         .msg-meta { float: right; font-size: 0.7rem; color: #686c72; margin-left: 10px; margin-top: 6px; }
         .message.out .msg-meta { color: #4fae4e; }
-
         .input-area { background: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 15px; }
         .message-input { width: 100%; border: none; outline: none; font-size: 1rem; padding: 10px 0; }
         .send-btn, .attach-btn { border: none; background: none; color: var(--primary-color); font-size: 1.5rem; cursor: pointer; }
-        .attach-btn { color: var(--text-secondary); }
         
-        /* Mobile */
+        /* Message Types */
+        .msg-image { max-width: 100%; max-height: 300px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; }
+        .msg-file-box { display: flex; align-items: center; padding: 10px; border-radius: 8px; background: #f0f0f0; cursor: pointer; }
+        .msg-file-box:hover { background: #e0e0e0; }
+        .msg-file-box i { font-size: 1.5rem; margin-right: 10px; color: var(--primary-color); }
+        .msg-file-info { flex-grow: 1; }
+        .msg-file-name { font-weight: 600; font-size: 0.9rem; }
+        .msg-file-size { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* --- МОДАЛЬНОЕ ОКНО (Profile/Menu) --- */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); justify-content: center; align-items: center; }
+        .modal-content { background-color: #fff; border-radius: 10px; width: 350px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .modal-close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .modal-close:hover { color: #000; }
+
+        /* Профиль пользователя */
+        .profile-header { text-align: center; margin-bottom: 20px; }
+        .profile-avatar { width: 90px; height: 90px; font-size: 2.5rem; margin: 0 auto 10px; }
+        .profile-name { font-size: 1.5rem; font-weight: 600; margin-bottom: 5px; }
+        .profile-status { font-size: 0.85rem; color: var(--text-secondary); }
+        .profile-action-btn { background-color: var(--primary-color); color: white; padding: 10px; border: none; border-radius: 8px; width: 100%; margin-top: 15px; cursor: pointer; }
+        .profile-bio { font-size: 0.9rem; color: var(--text-primary); margin-top: 15px; padding: 10px; border-top: 1px solid var(--border-color); }
+
+        /* Меню сайдбара */
+        .menu-list { list-style: none; padding: 0; }
+        .menu-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.2s; border-radius: 8px; }
+        .menu-item:hover { background-color: var(--hover-color); }
+        .menu-item i { margin-right: 15px; color: var(--text-secondary); }
+        .menu-item.danger { color: var(--danger-color); }
+        .menu-item.danger i { color: var(--danger-color); }
+
+        /* Адаптив */
         @media (max-width: 768px) {
             .sidebar { width: 100%; position: absolute; z-index: 20; }
             .chat-area { width: 100%; position: absolute; z-index: 10; }
@@ -161,22 +131,22 @@
         </div>
     </div>
 
-    <!-- Основное приложение (скрыто) -->
+    <!-- Основное приложение -->
     <div id="app-interface" style="display: none;">
         <div class="app-container" id="app-container" style="display: flex; width: 100%; height: 100%;">
             <!-- Сайдбар -->
             <div class="sidebar">
                 <div class="sidebar-header">
-                    <button class="menu-btn" style="border:none; bg:none; font-size:1.2rem; cursor:pointer; color:#707579"><i class="fas fa-bars"></i></button>
+                    <button class="menu-btn" id="openMenuBtn" style="border:none; background:none; font-size:1.2rem; cursor:pointer; color:#707579"><i class="fas fa-bars"></i></button>
                     <div class="search-container">
                         <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Поиск">
+                        <input type="text" placeholder="Поиск пользователей..." id="searchInput">
                     </div>
                 </div>
                 <div class="chat-list" id="chatList">
                     <!-- Общий чат -->
-                    <div class="chat-item active">
-                        <div class="avatar" style="background: #3390ec;">Г</div>
+                    <div class="chat-item active" data-username="Общий чат" data-type="chat">
+                        <div class="avatar" style="background: #3390ec;" data-click="profile">Г</div>
                         <div class="chat-info">
                             <div class="chat-top">
                                 <div class="chat-name">Общий чат</div>
@@ -187,6 +157,8 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Здесь будут результаты поиска -->
+                    <div id="searchResults"></div>
                 </div>
             </div>
 
@@ -206,20 +178,50 @@
                 </div>
 
                 <div class="input-area">
-                    <button class="attach-btn"><i class="fas fa-paperclip"></i></button>
+                    <button class="attach-btn" id="attachBtn"><i class="fas fa-paperclip"></i></button>
                     <input type="text" class="message-input" id="messageInput" placeholder="Написать сообщение..." autocomplete="off">
-                    <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                    <button class="send-btn" id="sendBtn" disabled><i class="fas fa-paper-plane"></i></button>
                 </div>
             </div>
         </div>
     </div>
+    
+    <!-- МОДАЛЬНОЕ ОКНО: Профиль пользователя -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal-id="profileModal">&times;</span>
+            <div id="profileContent">
+                <div class="profile-header">
+                    <div class="avatar profile-avatar" id="profileAvatar">U</div>
+                    <div class="profile-name" id="profileName">Username</div>
+                    <div class="profile-status" id="profileStatus">Last seen: </div>
+                </div>
+                <div class="profile-bio" id="profileBio"></div>
+                <button class="profile-action-btn" id="messageUserBtn">Написать сообщение</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Меню -->
+    <div id="menuModal" class="modal">
+        <div class="modal-content" style="width: 250px;">
+            <span class="modal-close" data-modal-id="menuModal">&times;</span>
+            <div class="menu-header">
+                <p>Меню</p>
+            </div>
+            <ul class="menu-list">
+                <li class="menu-item" id="menuSettings"><i class="fas fa-cog"></i> Настройки</li>
+                <li class="menu-item" id="menuAddAccount"><i class="fas fa-user-plus"></i> Добавить аккаунт</li>
+                <li class="menu-item danger" id="menuLogout"><i class="fas fa-sign-out-alt"></i> Выйти</li>
+            </ul>
+        </div>
+    </div>
+
 
 <script>
-    // --- КОНФИГУРАЦИЯ ---
-    // ВАЖНО: При деплое на Render замените этот URL на адрес вашего сервера
-    // Например: const API_URL = 'https://my-telegram-clone.onrender.com';
-    // Для локального теста с server.js используйте: 'http://localhost:3000'
-    const API_URL = 'http://localhost:3000'; 
+    // --- КОНФИГУРАЦИЯ СЕРВЕРА (ОЧЕНЬ ВАЖНО) ---
+    // !!! ИСПРАВЬТЕ ЭТУ ПЕРЕМЕННУЮ !!!
+    const API_URL = 'https://telegram-xx87.onrender.com'; // ЗАМЕНИТЕ НА АДРЕС ВАШЕГО RENDER-СЕРВЕРА
     
     let currentUser = null;
     let token = null;
@@ -227,7 +229,7 @@
     let lastMessageId = 0;
     let pollingInterval = null;
 
-    // Элементы
+    // Элементы UI
     const authScreen = document.getElementById('auth-screen');
     const appInterface = document.getElementById('app-interface');
     const authBtn = document.getElementById('auth-action-btn');
@@ -239,10 +241,18 @@
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
     const onlineCount = document.getElementById('online-count');
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    const chatList = document.getElementById('chatList');
+    const attachBtn = document.getElementById('attachBtn');
 
-    // --- ЛОГИКА АВТОРИЗАЦИИ ---
+    // Модальные окна
+    const profileModal = document.getElementById('profileModal');
+    const menuModal = document.getElementById('menuModal');
+    const openMenuBtn = document.getElementById('openMenuBtn');
 
-    // Проверка сохраненной сессии
+    // --- ЛОГИКА АВТОРИЗАЦИИ И СЕССИИ ---
+
     function checkSession() {
         const savedUser = localStorage.getItem('tg_user');
         const savedToken = localStorage.getItem('tg_token');
@@ -253,14 +263,9 @@
         }
     }
 
-    switchBtn.addEventListener('click', () => {
-        isRegisterMode = !isRegisterMode;
-        authBtn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
-        switchBtn.textContent = isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
-        errorMsg.style.display = 'none';
-    });
-
+    // Обработчик входа/регистрации
     authBtn.addEventListener('click', async () => {
+        // ... (логика входа/регистрации, как в предыдущей версии)
         const username = usernameInput.value.trim();
         const password = passwordInput.value.trim();
 
@@ -285,9 +290,8 @@
 
             if (!response.ok) throw new Error(data.message || 'Ошибка сервера');
 
-            // Успех
             currentUser = data.username;
-            token = data.token; // В реальном app нужен JWT
+            token = data.token; 
             
             localStorage.setItem('tg_user', currentUser);
             localStorage.setItem('tg_token', token);
@@ -295,32 +299,57 @@
             showApp();
 
         } catch (err) {
-            showError(err.message);
+            showError(`Ошибка сети: ${err.message}. Проверьте, запущен ли сервер и правильность API_URL.`);
         } finally {
             authBtn.disabled = false;
             authBtn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
         }
     });
 
-    function showError(msg) {
-        errorMsg.textContent = msg;
-        errorMsg.style.display = 'block';
-    }
-
     function showApp() {
         authScreen.style.display = 'none';
-        appInterface.style.display = 'flex'; // Показываем Flex контейнер
+        appInterface.style.display = 'flex';
+        // Активируем кнопку отправки сообщения, только если есть пользователь
+        sendBtn.disabled = !currentUser; 
         startPolling();
     }
 
     function logout() {
         localStorage.clear();
+        clearInterval(pollingInterval);
         location.reload();
     }
+    
+    // --- ОБРАБОТЧИКИ МОДАЛЬНЫХ ОКОН И МЕНЮ ---
 
-    // --- ЛОГИКА ЧАТА ---
+    document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const modalId = e.target.getAttribute('data-modal-id');
+            document.getElementById(modalId).style.display = 'none';
+        });
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) {
+            e.target.style.display = 'none';
+        }
+    });
+
+    openMenuBtn.addEventListener('click', () => {
+        menuModal.style.display = 'flex';
+    });
+    
+    document.getElementById('menuLogout').addEventListener('click', logout);
+    document.getElementById('menuAddAccount').addEventListener('click', logout); // В целях упрощения ведет на выход/смену аккаунта
+    document.getElementById('menuSettings').addEventListener('click', () => {
+        alert('Настройки: функционал пока не реализован.');
+    });
+
+
+    // --- ЛОГИКА ЧАТА И ОТПРАВКИ ---
 
     async function fetchMessages() {
+        // ... (логика получения сообщений, как в предыдущей версии)
         try {
             const res = await fetch(`${API_URL}/messages?since=${lastMessageId}`);
             if (!res.ok) return;
@@ -336,76 +365,232 @@
                 scrollToBottom();
             }
             
-            // Обновляем статус (количество сообщений как фейковый онлайн)
             onlineCount.textContent = `${data.totalUsers || 1} участников`;
             
         } catch (e) {
             console.error("Ошибка поллинга:", e);
         }
     }
-
+    
+    // Новая логика: Рендеринг разных типов сообщений
     function appendMessage(msg) {
         const isMe = msg.username === currentUser;
         const div = document.createElement('div');
         div.className = `message ${isMe ? 'out' : 'in'}`;
         
-        // Время
         const date = new Date(msg.timestamp);
         const timeStr = date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+        
+        let contentHTML = '';
+
+        if (msg.type === 'text') {
+            contentHTML = `<span class="msg-content">${escapeHtml(msg.text)}</span>`;
+        } else if (msg.type === 'image') {
+            contentHTML = `
+                <a href="${msg.text}" target="_blank" title="Кликните для скачивания/просмотра">
+                    <img src="${msg.text}" class="msg-image" alt="Image attachment" onerror="this.outerHTML='<span class=\\'msg-content\\'>[Не удалось загрузить изображение]</span>'">
+                </a>
+            `;
+        } else if (msg.type === 'file') {
+             // Имитация отображения файла
+             const fileName = msg.text.substring(msg.text.lastIndexOf('/') + 1) || 'Файл.zip';
+             contentHTML = `
+                <a href="${msg.text}" target="_blank" title="Кликните для скачивания">
+                    <div class="msg-file-box">
+                        <i class="fas fa-file-alt"></i>
+                        <div class="msg-file-info">
+                            <div class="msg-file-name">${escapeHtml(fileName)}</div>
+                            <div class="msg-file-size">1.2 MB, .zip</div>
+                        </div>
+                    </div>
+                </a>
+             `;
+        }
+
 
         div.innerHTML = `
-            ${!isMe ? `<div class="msg-sender">${msg.username}</div>` : ''}
-            <span class="msg-content">${escapeHtml(msg.text)}</span>
+            ${!isMe ? `<div class="msg-sender" data-username="${msg.username}">${msg.username}</div>` : ''}
+            ${contentHTML}
             <span class="msg-meta">${timeStr} ${isMe ? '<i class="fas fa-check"></i>' : ''}</span>
         `;
         messagesContainer.appendChild(div);
     }
-
-    async function sendMessage() {
-        const text = messageInput.value.trim();
+    
+    // Отправка сообщений
+    async function sendMessage(text, type = 'text') {
         if (!text) return;
-
+        
         try {
-            messageInput.value = ''; // Очистка сразу (оптимистично)
+            messageInput.value = ''; 
             
             const res = await fetch(`${API_URL}/messages`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: currentUser, text: text })
+                body: JSON.stringify({ username: currentUser, text: text, type: type })
             });
             
             if (res.ok) {
-                fetchMessages(); // Сразу подгрузить свое сообщение
+                fetchMessages(); 
             }
         } catch (e) {
             console.error("Не удалось отправить", e);
-            messageInput.value = text; // Вернуть текст при ошибке
+            messageInput.value = text; 
         }
     }
 
-    function startPolling() {
-        fetchMessages(); // Первый вызов
-        pollingInterval = setInterval(fetchMessages, 2000); // Опрос каждые 2 сек
+    // Обработчик вложений (Симуляция)
+    attachBtn.addEventListener('click', () => {
+        const url = prompt("Введите публичную ссылку на изображение (jpg, png) или файл для симуляции отправки:");
+        if (url) {
+            // Простая проверка типа по расширению
+            const type = url.match(/\.(jpeg|jpg|png|gif)$/i) ? 'image' : 'file';
+            sendMessage(url, type);
+        }
+    });
+
+    // Привязка отправки к кнопке и Enter
+    sendBtn.addEventListener('click', () => sendMessage(messageInput.value.trim()));
+    messageInput.addEventListener('keydown', (e) => { 
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Предотвратить новую строку в поле
+            sendMessage(messageInput.value.trim()); 
+        }
+    });
+    
+    // Включаем/выключаем кнопку отправки
+    messageInput.addEventListener('input', () => {
+        sendBtn.disabled = messageInput.value.trim().length === 0;
+    });
+
+
+    // --- ЛОГИКА ПОИСКА И ПРОФИЛЯ ---
+
+    // Поиск пользователей
+    searchInput.addEventListener('input', debounce(async (e) => {
+        const query = e.target.value.trim();
+        searchResults.innerHTML = '';
+        
+        if (query.length < 2) return;
+
+        try {
+            const res = await fetch(`${API_URL}/users?q=${encodeURIComponent(query)}`);
+            if (!res.ok) throw new Error("Не удалось загрузить пользователей");
+            
+            const data = await res.json();
+            
+            if (data.users.length === 0) {
+                 searchResults.innerHTML = `<div style="padding: 10px 15px; color: var(--text-secondary);">Пользователи не найдены</div>`;
+                 return;
+            }
+
+            data.users.forEach(user => {
+                const item = document.createElement('div');
+                item.className = 'chat-item user-result';
+                item.setAttribute('data-username', user.username);
+                item.addEventListener('click', () => openUserProfile(user.username)); // Открываем профиль по клику на результат
+                
+                const initial = user.username[0].toUpperCase();
+                
+                item.innerHTML = `
+                    <div class="avatar" style="background: ${getAvatarColor(user.username)};">${initial}</div>
+                    <div class="chat-info">
+                        <div class="chat-top">
+                            <div class="chat-name">${user.username}</div>
+                        </div>
+                        <div class="chat-bottom">
+                            <div class="last-message">${user.bio || 'Нет информации'}</div>
+                        </div>
+                    </div>
+                `;
+                searchResults.appendChild(item);
+            });
+
+        } catch (error) {
+            console.error('Ошибка поиска:', error);
+        }
+    }, 300));
+
+    // Открытие профиля по клику на имя в чате
+    messagesContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('msg-sender')) {
+            const username = e.target.getAttribute('data-username');
+            if (username) {
+                openUserProfile(username);
+            }
+        }
+    });
+    
+    // Открытие профиля по клику на аватар общего чата
+    chatList.querySelector('.chat-item .avatar').addEventListener('click', (e) => {
+        // В общем чате показываем профиль текущего пользователя
+        openUserProfile(currentUser); 
+    });
+
+
+    async function openUserProfile(username) {
+        try {
+            const res = await fetch(`${API_URL}/profile/${encodeURIComponent(username)}`);
+            if (!res.ok) throw new Error("Профиль не найден");
+            const data = await res.json();
+            const profile = data.user;
+
+            // Обновляем модальное окно
+            document.getElementById('profileAvatar').textContent = profile.username[0].toUpperCase();
+            document.getElementById('profileAvatar').style.backgroundColor = getAvatarColor(profile.username);
+            document.getElementById('profileName').textContent = profile.username;
+            document.getElementById('profileBio').textContent = profile.bio || 'Пользователь не добавил информацию о себе.';
+
+            const lastOnline = new Date(profile.lastOnline);
+            document.getElementById('profileStatus').textContent = `Был(а) в сети: ${lastOnline.toLocaleDateString()} в ${lastOnline.toLocaleTimeString()}`;
+
+            const messageUserBtn = document.getElementById('messageUserBtn');
+            if (username === currentUser) {
+                 messageUserBtn.textContent = 'Это ваш профиль';
+                 messageUserBtn.disabled = true;
+            } else {
+                 messageUserBtn.textContent = `Написать ${username}`;
+                 messageUserBtn.disabled = false;
+                 messageUserBtn.onclick = () => {
+                     profileModal.style.display = 'none';
+                     messageInput.value = `/msg ${username}: `;
+                     messageInput.focus();
+                 };
+            }
+
+            profileModal.style.display = 'flex';
+
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error);
+            showError('Не удалось загрузить профиль пользователя.');
+        }
     }
+
 
     // --- УТИЛИТЫ ---
     function scrollToBottom() { messagesContainer.scrollTop = messagesContainer.scrollHeight; }
     function escapeHtml(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
-
-    // События ввода
-    sendBtn.addEventListener('click', sendMessage);
-    messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
-    
-    // Адаптив
-    if (window.innerWidth <= 768) {
-        document.querySelector('.menu-btn').addEventListener('click', () => {
-           logout(); // Простой выход по кнопке меню для теста
-        });
+    function getAvatarColor(username) {
+        const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548', '#9e9e9e', '#607d8b'];
+        let hash = 0;
+        for (let i = 0; i < username.length; i++) {
+            hash = username.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const index = Math.abs(hash) % colors.length;
+        return colors[index];
+    }
+    // Функция для задержки ввода (Debounce)
+    function debounce(func, delay) {
+        let timeout;
+        return function(...args) {
+            const context = this;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(context, args), delay);
+        };
     }
 
-    // Старт
+    // --- СТАРТ ---
     checkSession();
 
 </script>
