@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Telegram Web Client</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --chat-list-bg: #ffffff;
+            --chat-bg-image: url('https://web.telegram.org/img/bg_0.png');
+            --primary-color: #3390ec;
+            --text-primary: #000000;
+            --text-secondary: #707579;
+            --hover-color: #f4f4f5;
+            --active-chat: #3390ec;
+            --message-out: #eeffde;
+            --message-in: #ffffff;
+            --border-color: #dfe1e5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body, html { height: 100%; overflow: hidden; background-color: var(--bg-color); }
+
+        /* --- ЭКРАН АВТОРИЗАЦИИ --- */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .auth-container {
+            width: 360px;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .auth-logo {
+            width: 120px;
+            margin-bottom: 20px;
+        }
+
+        .auth-title { font-size: 24px; font-weight: 600; margin-bottom: 10px; }
+        .auth-subtitle { color: var(--text-secondary); margin-bottom: 30px; font-size: 14px; }
+
+        .auth-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .auth-input:focus { border-color: var(--primary-color); }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .auth-btn:hover { background-color: #2b7ac9; }
+
+        .auth-switch {
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .error-msg {
+            color: #e53935;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* --- ОСНОВНОЙ ИНТЕРФЕЙС (скрыт по умолчанию) --- */
+        #app-interface {
+            display: none; /* Скрыто до входа */
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+        }
+
+        /* Sidebar styles */
+        .sidebar { width: 420px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100%; }
+        .sidebar-header { padding: 10px 15px; display: flex; align-items: center; gap: 15px; }
+        .search-container { flex-grow: 1; background: #f1f1f5; border-radius: 22px; padding: 8px 15px; display: flex; align-items: center; gap: 10px; }
+        .search-container input { border: none; background: transparent; width: 100%; outline: none; }
+        .chat-list { flex-grow: 1; overflow-y: auto; }
+        
+        .chat-item { display: flex; padding: 10px 15px; cursor: pointer; transition: background 0.2s; }
+        .chat-item:hover { background-color: var(--hover-color); }
+        .chat-item.active { background-color: var(--active-chat); }
+        .chat-item.active * { color: #fff !important; }
+        
+        .avatar { width: 54px; height: 54px; border-radius: 50%; background: #ccc; margin-right: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
+        .chat-info { flex-grow: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .chat-name { font-weight: 600; }
+        .time { font-size: 0.8rem; color: var(--text-secondary); }
+        .last-message { color: var(--text-secondary); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+
+        /* Chat Area styles */
+        .chat-area { flex-grow: 1; display: flex; flex-direction: column; background-image: var(--chat-bg-image); background-color: #999; position: relative; }
+        .chat-header { background: #fff; padding: 10px 20px; display: flex; align-items: center; border-bottom: 1px solid var(--border-color); height: 60px; cursor: default;}
+        .messages-container { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        
+        .message { max-width: 65%; padding: 8px 12px; border-radius: 12px; font-size: 1rem; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.1); word-wrap: break-word;}
+        .message.in { background: var(--message-in); align-self: flex-start; border-bottom-left-radius: 0; }
+        .message.out { background: var(--message-out); align-self: flex-end; border-bottom-right-radius: 0; }
+        
+        .msg-sender { font-size: 0.75rem; color: var(--primary-color); font-weight: 600; margin-bottom: 2px; cursor: pointer; }
+        .msg-meta { float: right; font-size: 0.7rem; color: #686c72; margin-left: 10px; margin-top: 6px; }
+        .message.out .msg-meta { color: #4fae4e; }
+
+        .input-area { background: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 15px; }
+        .message-input { width: 100%; border: none; outline: none; font-size: 1rem; padding: 10px 0; }
+        .send-btn, .attach-btn { border: none; background: none; color: var(--primary-color); font-size: 1.5rem; cursor: pointer; }
+        .attach-btn { color: var(--text-secondary); }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: absolute; z-index: 20; }
+            .chat-area { width: 100%; position: absolute; z-index: 10; }
+            .app-container.chat-active .sidebar { transform: translateX(-100%); }
+            .app-container.chat-active .chat-area { z-index: 30; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Экран авторизации -->
+    <div id="auth-screen">
+        <div class="auth-container">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Logo" class="auth-logo">
+            <div class="auth-title">Telegram Clone</div>
+            <div class="auth-subtitle">Пожалуйста, войдите или зарегистрируйтесь</div>
+            
+            <div id="error-msg" class="error-msg">Ошибка</div>
+
+            <input type="text" id="username-input" class="auth-input" placeholder="Имя пользователя">
+            <input type="password" id="password-input" class="auth-input" placeholder="Пароль">
+            
+            <button class="auth-btn" id="auth-action-btn">Войти</button>
+            <div class="auth-switch" id="auth-switch-btn">Нет аккаунта? Зарегистрироваться</div>
+        </div>
+    </div>
+
+    <!-- Основное приложение (скрыто) -->
+    <div id="app-interface" style="display: none;">
+        <div class="app-container" id="app-container" style="display: flex; width: 100%; height: 100%;">
+            <!-- Сайдбар -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <button class="menu-btn" style="border:none; bg:none; font-size:1.2rem; cursor:pointer; color:#707579"><i class="fas fa-bars"></i></button>
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Поиск">
+                    </div>
+                </div>
+                <div class="chat-list" id="chatList">
+                    <!-- Общий чат -->
+                    <div class="chat-item active">
+                        <div class="avatar" style="background: #3390ec;">Г</div>
+                        <div class="chat-info">
+                            <div class="chat-top">
+                                <div class="chat-name">Общий чат</div>
+                                <div class="time" id="chat-time">--:--</div>
+                            </div>
+                            <div class="chat-bottom">
+                                <div class="last-message" id="chat-last-msg">Нажмите, чтобы открыть</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Область чата -->
+            <div class="chat-area">
+                <div class="chat-header">
+                    <button id="back-btn" style="display:none; margin-right:15px; border:none; background:none; font-size:1.2rem;"><i class="fas fa-arrow-left"></i></button>
+                    <div class="avatar" style="width:40px; height:40px; font-size:1rem; margin-right:10px; background: #3390ec;">Г</div>
+                    <div class="header-info">
+                        <div class="header-name">Общий чат</div>
+                        <div class="header-status" id="online-count">загрузка...</div>
+                    </div>
+                </div>
+
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Сообщения -->
+                </div>
+
+                <div class="input-area">
+                    <button class="attach-btn"><i class="fas fa-paperclip"></i></button>
+                    <input type="text" class="message-input" id="messageInput" placeholder="Написать сообщение..." autocomplete="off">
+                    <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- КОНФИГУРАЦИЯ ---
+    // ВАЖНО: При деплое на Render замените этот URL на адрес вашего сервера
+    // Например: const API_URL = 'https://my-telegram-clone.onrender.com';
+    // Для локального теста с server.js используйте: 'http://localhost:3000'
+    const API_URL = 'http://localhost:3000'; 
+    
+    let currentUser = null;
+    let token = null;
+    let isRegisterMode = false;
+    let lastMessageId = 0;
+    let pollingInterval = null;
+
+    // Элементы
+    const authScreen = document.getElementById('auth-screen');
+    const appInterface = document.getElementById('app-interface');
+    const authBtn = document.getElementById('auth-action-btn');
+    const switchBtn = document.getElementById('auth-switch-btn');
+    const usernameInput = document.getElementById('username-input');
+    const passwordInput = document.getElementById('password-input');
+    const errorMsg = document.getElementById('error-msg');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const onlineCount = document.getElementById('online-count');
+
+    // --- ЛОГИКА АВТОРИЗАЦИИ ---
+
+    // Проверка сохраненной сессии
+    function checkSession() {
+        const savedUser = localStorage.getItem('tg_user');
+        const savedToken = localStorage.getItem('tg_token');
+        if (savedUser && savedToken) {
+            currentUser = savedUser;
+            token = savedToken;
+            showApp();
+        }
+    }
+
+    switchBtn.addEventListener('click', () => {
+        isRegisterMode = !isRegisterMode;
+        authBtn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+        switchBtn.textContent = isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+        errorMsg.style.display = 'none';
+    });
+
+    authBtn.addEventListener('click', async () => {
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!username || !password) {
+            showError('Заполните все поля');
+            return;
+        }
+
+        const endpoint = isRegisterMode ? '/register' : '/login';
+        
+        try {
+            authBtn.disabled = true;
+            authBtn.textContent = 'Загрузка...';
+
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) throw new Error(data.message || 'Ошибка сервера');
+
+            // Успех
+            currentUser = data.username;
+            token = data.token; // В реальном app нужен JWT
+            
+            localStorage.setItem('tg_user', currentUser);
+            localStorage.setItem('tg_token', token);
+
+            showApp();
+
+        } catch (err) {
+            showError(err.message);
+        } finally {
+            authBtn.disabled = false;
+            authBtn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+        }
+    });
+
+    function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.display = 'block';
+    }
+
+    function showApp() {
+        authScreen.style.display = 'none';
+        appInterface.style.display = 'flex'; // Показываем Flex контейнер
+        startPolling();
+    }
+
+    function logout() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    // --- ЛОГИКА ЧАТА ---
+
+    async function fetchMessages() {
+        try {
+            const res = await fetch(`${API_URL}/messages?since=${lastMessageId}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            
+            if (data.messages && data.messages.length > 0) {
+                data.messages.forEach(msg => {
+                    if (msg.id > lastMessageId) {
+                        appendMessage(msg);
+                        lastMessageId = msg.id;
+                    }
+                });
+                scrollToBottom();
+            }
+            
+            // Обновляем статус (количество сообщений как фейковый онлайн)
+            onlineCount.textContent = `${data.totalUsers || 1} участников`;
+            
+        } catch (e) {
+            console.error("Ошибка поллинга:", e);
+        }
+    }
+
+    function appendMessage(msg) {
+        const isMe = msg.username === currentUser;
+        const div = document.createElement('div');
+        div.className = `message ${isMe ? 'out' : 'in'}`;
+        
+        // Время
+        const date = new Date(msg.timestamp);
+        const timeStr = date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+
+        div.innerHTML = `
+            ${!isMe ? `<div class="msg-sender">${msg.username}</div>` : ''}
+            <span class="msg-content">${escapeHtml(msg.text)}</span>
+            <span class="msg-meta">${timeStr} ${isMe ? '<i class="fas fa-check"></i>' : ''}</span>
+        `;
+        messagesContainer.appendChild(div);
+    }
+
+    async function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        try {
+            messageInput.value = ''; // Очистка сразу (оптимистично)
+            
+            const res = await fetch(`${API_URL}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: currentUser, text: text })
+            });
+            
+            if (res.ok) {
+                fetchMessages(); // Сразу подгрузить свое сообщение
+            }
+        } catch (e) {
+            console.error("Не удалось отправить", e);
+            messageInput.value = text; // Вернуть текст при ошибке
+        }
+    }
+
+    function startPolling() {
+        fetchMessages(); // Первый вызов
+        pollingInterval = setInterval(fetchMessages, 2000); // Опрос каждые 2 сек
+    }
+
+    // --- УТИЛИТЫ ---
+    function scrollToBottom() { messagesContainer.scrollTop = messagesContainer.scrollHeight; }
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // События ввода
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+    
+    // Адаптив
+    if (window.innerWidth <= 768) {
+        document.querySelector('.menu-btn').addEventListener('click', () => {
+           logout(); // Простой выход по кнопке меню для теста
+        });
+    }
+
+    // Старт
+    checkSession();
+
+</script>
+</body>
+</html>
